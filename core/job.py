@@ -819,6 +819,9 @@ class RegrasFiltro:
     ferramentas_titulo: list[str]
     qualificadores_cargo: list[str]
     cidades: list[str]
+    # UFs aceitas no campo de local (ex.: ["SP"]). Quando definido, atua
+    # como restrição adicional inclusive para vagas remotas.
+    ufs_aceitas: list[str] | None = None
     # Mercados aceitos pra vaga remota COM escopo geográfico explícito no
     # texto (ver Job.escopo_remoto/extrair_escopo_remoto). None = não checa
     # escopo nenhum (aceita qualquer remoto, comportamento de antes desse
@@ -1095,6 +1098,19 @@ class Job:
         local_norm = _normalizar(self.local)
         modalidade_norm = _normalizar(self.modalidade)
 
+        segmentos_local = {
+            segmento.strip()
+            for segmento in re.split(r"[,/\-\u2013\u2014()]", local_norm)
+            if segmento.strip()
+        }
+        bate_uf = regras.ufs_aceitas is None or bool(
+            segmentos_local & {_normalizar(uf) for uf in regras.ufs_aceitas}
+        ) or any(
+            _contem_termo(_normalizar(cidade), local_norm)
+            for cidade in regras.cidades
+            if _normalizar(cidade) not in _FLAGS_REMOTO
+        )
+
         bate_forte = any(
             _contem_termo(_normalizar(k), titulo_norm) for k in regras.keywords_forte
         )
@@ -1181,11 +1197,12 @@ class Job:
             if not idioma_bateu_titulo:
                 bate_remoto = False
 
-        bate_cidade = bate_remoto or any(
+        bate_estado = regras.ufs_aceitas is not None and bate_uf
+        bate_cidade = (bate_remoto or bate_estado or any(
             _contem_termo(_normalizar(c), local_norm)
             for c in regras.cidades
             if _normalizar(c) not in _FLAGS_REMOTO
-        )
+        )) and bate_uf
 
         return _Avaliacao(
             aprovada=bate_keyword and bate_cidade,
