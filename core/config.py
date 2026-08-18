@@ -4,45 +4,33 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Cargo forte: título que só existe mesmo em vaga de dados/BI, sem
-# possibilidade real de ser outra área.
+# Cargos-alvo do perfil: governança de TI, gestão de programas/projetos e
+# portfólio, ITSM, service delivery, operações e transformação. Todos são
+# tratados como cargos fortes porque as expressões completas já delimitam a
+# área profissional desejada.
 KEYWORDS_CARGO_FORTE = [
-    "Analista de Dados",
-    "Analista BI",
-    "Analista de BI",
-    "Business Intelligence",
-    "Data Analytics",
-    "Analista de Analytics",
-    "Data Analyst",
-    "Desenvolvedor BI",
-    "Consultor BI",
-    "Analista de Inteligência de Negócios",
-    "BI Developer",
-    "BI Analyst",
-    "Analista de Reporting",
-    "Analista de Inteligência de Mercado",
-    "Analista de Indicadores",
-    "Reporting Analyst",
-    "Insights Analyst",
-    "Data Insights Analyst",
-    "MIS Analyst",
-    "Analista de MIS",
-    "Assistente de BI",
-    "Auxiliar de BI",
-    "Analista de Inteligência Comercial",
-    "Data Specialist",
-    "Data Quality Analyst",
-    "Data Intelligence Analyst",
-    "BI & Analytics Analyst",
-    "Analytics Specialist",
-    "Especialista em Dados",
-    "Analista de Planejamento e Dados",
-    # "Datos" (espanhol) não é "Dados" (português) — nenhuma keyword em
-    # português cobre título em espanhol, mesmo sendo a mesma vaga. Faz
-    # sentido aqui no pipeline BR (não só em config_intl.py) porque
-    # LinkedInScraper já busca em Argentina/Chile (ver LOCATIONS_LINKEDIN).
-    "Analista de Datos",
-    "Analítica de Datos",
+    "Governança de TI", "IT Governance Lead", "IT Governance Manager",
+    "Tech Governance Manager", "Gerente de Governança de TI",
+    "Coordenador de Governança de TI", "Especialista de Governança de TI",
+    "IT Governance Specialist", "IT Program Management & Governance Lead",
+    "Consultor Sênior de Governança de TI", "Consultor de Governança de TI",
+    "Analista de Governança de TI Sênior", "Technical Program Manager",
+    "Senior Technical Program Analyst", "Technology Program Manager",
+    "IT Program Manager", "Technical Project Manager",
+    "Gerente de Projetos de Tecnologia", "Coordenador de Projetos de Tecnologia",
+    "IT Portfolio Manager", "IT Portfolio Lead", "Gerente de Portfólio de TI",
+    "Coordenador de Portfólio de TI", "PMO Lead", "PMO Sênior",
+    "Technology PMO Manager", "Analista de Gestão de Portfólio de TI Sênior",
+    "ITSM Lead", "ITSM Manager", "IT Service Management Lead",
+    "IT Service Management Specialist", "Service Management Senior Advisor",
+    "IT Service Delivery Manager", "Service Delivery Manager", "Service Delivery Lead",
+    "IT Operations Manager", "Gerente de Operações de TI",
+    "Gerente de Operações e Serviços de TI", "Coordenador de Operações de TI",
+    "Major Incident Manager", "Incident and Problem Manager", "Senior IT Operations",
+    "Technology Delivery Manager", "IT Delivery Manager", "IT Transformation Manager",
+    "Digital Transformation Manager", "Gerente de Transformação Digital",
+    "Sr. Manager Tech Governance", "Senior Manager IT Governance",
+    "Head of Tech Governance", "Head de Governança de TI",
 ]
 
 # Cargo ambíguo: título que também é usado em vaga sem nada a ver com
@@ -52,10 +40,6 @@ KEYWORDS_CARGO_FORTE = [
 # adicionando cargo adjacente (Product Analyst, CRM Analyst, Marketing
 # Analyst etc.) sem cada um virar fonte de ruído sozinho.
 KEYWORDS_CARGO_AMBIGUO = [
-    "Business Analyst",
-    "Analista de Negócios",
-    "Business Analytics",
-    "Analista de Performance",
 ]
 
 # Termo que precisa aparecer junto no título quando o cargo é ambíguo, pra
@@ -112,15 +96,8 @@ KEYWORDS = KEYWORDS_CARGO_FORTE + KEYWORDS_CARGO_AMBIGUO
 # buscada de verdade, só existia como filtro, então só pegava essas vagas
 # por sorte via outro termo. Com a derivação automática isso não pode mais
 # acontecer — toda keyword nova em KEYWORDS já vira busca também.
-TERMOS_CARGO_EXTRA = [
-    # termos mais amplos que a keyword exata, mantidos por dar rede mais
-    # larga na busca (a keyword em si é mais restrita, de propósito, pra
-    # não gerar falso positivo no filtro de título).
-    "power bi",
-    "inteligência de mercado",
-]
-
-TERMOS_CARGO = sorted(set(k.lower() for k in KEYWORDS) | set(TERMOS_CARGO_EXTRA))
+TERMOS_CARGO_EXTRA = []
+TERMOS_CARGO = sorted(set(k.lower() for k in KEYWORDS))
 
 # MEDIDO em jobradar.log (12 rodízios completos, Gupy+99Jobs+GeekHunter+
 # Solides): "dax" e "power query" nunca resultaram em nenhuma vaga nova
@@ -132,16 +109,21 @@ TERMOS_CARGO = sorted(set(k.lower() for k in KEYWORDS) | set(TERMOS_CARGO_EXTRA)
 # (13 de 26) dos timeouts dessas 4 fontes sendo só 3 dos 42 termos (7%) —
 # confirma o padrão relatado. Removidos por render zero e custarem sessão
 # igual a um termo de cargo.
-TERMOS_FERRAMENTA = [
-    "sql",
-    "python",
-    "tableau",
-    "qlik",
-    "looker",
-    "bigquery",
-]
+TERMOS_FERRAMENTA = []
 
-TERMOS_BUSCA = TERMOS_CARGO + TERMOS_FERRAMENTA
+# Consultas booleanas independentes para o LinkedIn. As demais fontes também
+# recebem esses termos; o filtro final por título continua sendo a garantia de
+# relevância caso algum portal ignore a sintaxe booleana.
+TERMOS_BUSCA = [
+    '("IT Governance Lead" OR "IT Governance Manager" OR "Tech Governance Manager" OR "Gerente de Governança de TI" OR "Coordenador de Governança de TI")',
+    '("Especialista de Governança de TI" OR "IT Governance Specialist" OR "Consultor de Governança de TI" OR "Analista de Governança de TI Sênior")',
+    '("Technical Program Manager" OR "Senior Technical Program Analyst" OR "Technology Program Manager" OR "IT Program Manager" OR "IT Program Management & Governance Lead")',
+    '("Technical Project Manager" OR "Gerente de Projetos de Tecnologia" OR "IT Portfolio Manager" OR "Gerente de Portfólio de TI" OR "PMO Lead" OR "PMO Sênior")',
+    '("ITSM Lead" OR "ITSM Manager" OR "IT Service Management Lead" OR "IT Service Management Specialist" OR "Service Delivery Manager" OR "IT Service Delivery Manager")',
+    '("IT Operations Manager" OR "Gerente de Operações de TI" OR "Gerente de Operações e Serviços de TI" OR "Major Incident Manager" OR "Incident and Problem Manager")',
+    '("Technology Delivery Manager" OR "IT Delivery Manager" OR "IT Transformation Manager" OR "Digital Transformation Manager" OR "Gerente de Transformação Digital")',
+    '("Sr. Manager Tech Governance" OR "Senior Manager IT Governance" OR "Head of Tech Governance" OR "Head de Governança de TI")',
+]
 
 # Medido: os TERMOS_BUSCA inteiros (hoje 42) rodando em TODO ciclo é o que
 # gera as centenas de sessões de navegador por execução — o custo cresce
@@ -178,19 +160,12 @@ TERMOS_POR_CICLO = 10
 # Custo: LOCATIONS_LINKEDIN_CIDADES_PRESENCIAL e derivada daqui, entao
 # cada cidade e uma busca a mais por termo no LinkedIn. Sai de 11 cidades
 # para 8 — menos requisicao por ciclo E cobrindo Manaus, que faltava.
-CIDADES = [
-    "Remoto",
-    # As seis do requisito
-    "Campina Grande",
-    "João Pessoa",
-    "Recife",
-    "Natal",
-    "Caruaru",
-    "Manaus",
-    # Mantidas por decisao da usuaria, alem do requisito minimo
-    "Maceió",
-    "Aracaju",
-]
+CIDADES = ["Remoto", "São Paulo"]
+
+# Restringe todas as modalidades (inclusive remotas com local informado) ao
+# Estado de São Paulo. A sigla é comparada como um segmento do campo local,
+# nunca como substring, para evitar falsos positivos.
+UFS_ACEITAS = ["SP"]
 
 # MEDIDO: "Data Analyst @ Lisboa" e "Analista de Datos @ Madrid" reprovavam
 # na localização, não no cargo — CIDADES acima é whitelist só de cidade
@@ -235,7 +210,7 @@ ATIVAR_EIXO_IBERICO_BR = False
 #
 # Mercado "casa": busca modalidade completa (presencial/híbrida + remoto),
 # porque o usuário mora aqui e vaga local de verdade interessa.
-LOCATIONS_LINKEDIN = ["Brasil"]
+LOCATIONS_LINKEDIN = ["Estado de São Paulo, Brasil"]
 
 # Mercados adicionais: só busca REMOTA (f_WT=2) — vaga presencial/híbrida
 # num país onde o usuário não mora não serve, então nem faz sentido gastar
@@ -247,7 +222,7 @@ LOCATIONS_LINKEDIN = ["Brasil"]
 # (LOCATIONS_INTL) — evita arriscar nome de país nunca testado (grafia
 # errada ou região que o LinkedIn não resolve como location de verdade,
 # como já visto com "LATAM"/"Latin America").
-LOCATIONS_LINKEDIN_REMOTO_APENAS = ["Argentina", "Chile", "México", "Colômbia", "Espanha", "Portugal"]
+LOCATIONS_LINKEDIN_REMOTO_APENAS = []
 
 # MEDIDO: a passada nacional acima (location="Brasil") varre o país inteiro
 # e só sobra o que bate em CIDADES depois do filtro — pra termo concorrido
@@ -260,7 +235,7 @@ LOCATIONS_LINKEDIN_REMOTO_APENAS = ["Argentina", "Chile", "México", "Colômbia"
 # funciona mesmo quando SP/RJ dominam o termo. "Remoto" (item de CIDADES)
 # não é local de busca de verdade — sai da lista, já coberto pela passada
 # remoto=True de LOCATIONS_LINKEDIN acima.
-LOCATIONS_LINKEDIN_CIDADES_PRESENCIAL = [c for c in CIDADES if c != "Remoto"]
+LOCATIONS_LINKEDIN_CIDADES_PRESENCIAL = []
 
 # Mercado que a vaga remota precisa aceitar pra contar, quando o texto de
 # local DECLARA um escopo geográfico ("Remote — US only", "Remote — India").
@@ -282,7 +257,7 @@ LOCATIONS_LINKEDIN_CIDADES_PRESENCIAL = [c for c in CIDADES if c != "Remoto"]
 # quando o texto disser isso literalmente (guarda-chuva de verdade, não
 # substituto de nome de país). Portugal e Espanha entraram nominalmente
 # pelo mesmo motivo, desde antes.
-MERCADOS_REMOTO_ACEITOS = ["Brasil", "LATAM", "Argentina", "Chile", "México", "Colômbia", "Portugal", "Espanha"]
+MERCADOS_REMOTO_ACEITOS = ["Brasil"]
 
 INTERVALO_MINUTOS = int(os.getenv("INTERVALO_MINUTOS", 180))
 
@@ -300,11 +275,9 @@ INTERVALO_MINUTOS = int(os.getenv("INTERVALO_MINUTOS", 180))
 # praticamente tudo, quase nenhuma vaga "excelente" se destacando na hora).
 LIMIAR_DIGEST_IMEDIATO = 7
 
-# Hora UTC em que o digest diário dispara (uma vez por perfil, por dia —
-# ver _enviar_digest_diario). 0 = meia-noite UTC = 21h em Brasília (UTC-3).
-# O cron do workflow (0 */3 * * *) já passa por essa hora exata todo dia,
-# então não precisa de agendamento à parte.
-DIGEST_HORA_UTC = 0
+# Hora UTC a partir da qual o primeiro ciclo do dia envia o digest.
+# 9 UTC corresponde a 6h em Brasília (UTC-3).
+DIGEST_HORA_UTC = 9
 
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")

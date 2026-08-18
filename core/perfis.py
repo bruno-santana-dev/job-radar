@@ -26,6 +26,7 @@ from core.config import (
     FERRAMENTAS_TITULO,
     QUALIFICADORES_CARGO,
     CIDADES,
+    UFS_ACEITAS,
     CIDADES_EUROPA_IBERICA,
     ATIVAR_EIXO_IBERICO_BR,
     MERCADOS_REMOTO_ACEITOS,
@@ -93,8 +94,8 @@ class Perfil:
     max_scrapers_concorrentes: int = 4
 
 
-# Regra primária: cidade brasileira (Nordeste) ou "Remoto" com mercado
-# Brasil/LATAM/Portugal/Espanha aceito (ver Job.escopo_remoto).
+# Regra primária: somente cargos do novo perfil e localidades no Estado de
+# São Paulo, incluindo vagas remotas cuja âncora geográfica esteja em SP.
 _REGRAS_BR = RegrasFiltro(
     keywords_forte=KEYWORDS_CARGO_FORTE,
     keywords_ambiguo=KEYWORDS_CARGO_AMBIGUO,
@@ -102,6 +103,7 @@ _REGRAS_BR = RegrasFiltro(
     ferramentas_titulo=FERRAMENTAS_TITULO,
     qualificadores_cargo=QUALIFICADORES_CARGO,
     cidades=CIDADES,
+    ufs_aceitas=UFS_ACEITAS,
     mercados_remoto_aceitos=MERCADOS_REMOTO_ACEITOS,
 )
 
@@ -158,7 +160,6 @@ _SCRAPERS_BR = [
     DefinicaoScraper(CathoScraper, FREQUENCIA_BAIXA),       # <1%, timeout frequente em headless
     DefinicaoScraper(GeekHunterScraper, FREQUENCIA_BAIXA),  # <1%
     DefinicaoScraper(Jobs99Scraper, FREQUENCIA_BAIXA),      # <1%, fonte confirmada funcionando
-    DefinicaoScraper(WeWorkRemotelyIntlScraper, FREQUENCIA_BAIXA),  # nova, sem medição própria
 ]
 
 PERFIL_BR = Perfil(
